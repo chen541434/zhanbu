@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>周易六爻占卜</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#f5f2ea; color:#2f2a24; line-height:1.7; }
+  .wrap { max-width:860px; margin:0 auto; padding:28px 16px 90px; }
+  h1 { text-align:center; font-size:26px; margin:8px 0 4px; letter-spacing:2px; }
+  .sub { text-align:center; color:#8a7f70; font-size:14px; margin:0 0 22px; }
+  .panel { background:#fffdf8; border:1px solid #e4dccd; border-radius:14px; padding:18px; box-shadow:0 3px 10px rgba(120,100,70,.06); margin-bottom:18px; }
+  textarea { width:100%; min-height:78px; resize:vertical; border:1px solid #d8cdb9; border-radius:10px; padding:12px; font-size:16px; font-family:inherit; background:#fff; color:#2f2a24; outline:none; }
+  textarea:focus { border-color:#b99a5f; }
+  .btns { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  button { flex:1; min-width:120px; padding:12px 16px; border:none; border-radius:10px; font-size:16px; cursor:pointer; font-family:inherit; transition:.15s; }
+  #startBtn { background:#8b5e2b; color:#fff; }
+  #startBtn:hover { background:#744a1f; }
+  #resetBtn { background:#ede6d8; color:#5b4d3a; }
+  #resetBtn:hover { background:#e2d8c4; }
+  .card { background:#fffdf8; border:1px solid #e4dccd; border-radius:14px; padding:16px 18px; margin-bottom:14px; box-shadow:0 3px 10px rgba(120,100,70,.05); }
+  .card h2 { font-size:17px; margin:0 0 10px; padding-left:10px; border-left:4px solid #b99a5f; color:#6b4f2a; }
+  .card p { margin:6px 0; }
+  .yao-line { font-family:"SFMono-Regular",Consolas,monospace; font-size:17px; letter-spacing:1px; margin:4px 0; white-space:nowrap; }
+  .moving { color:#b23a2b; font-weight:700; }
+  .tag { display:inline-block; background:#f0e8d8; color:#6b4f2a; border-radius:6px; padding:1px 8px; font-size:13px; margin-left:6px; }
+  .gua-name { font-size:22px; font-weight:700; color:#3d3226; }
+  .muted { color:#8a7f70; font-size:14px; }
+  .disclaimer { position:fixed; left:0; right:0; bottom:0; background:#efe8da; border-top:1px solid #ddd2bd; text-align:center; font-size:13px; color:#7a6d5a; padding:8px 12px; z-index:10; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>周易六爻占卜</h1>
+  <p class="sub">三枚铜钱 · 六次起卦 · 本卦与变卦</p>
+
+  <div class="panel">
+    <textarea id="question" placeholder="请输入你想问的事，例如：这次考试顺利吗？"></textarea>
+    <div class="btns">
+      <button id="startBtn">开始起卦</button>
+      <button id="resetBtn">重新起卦</button>
+    </div>
+  </div>
+
+  <div id="result"></div>
+
+  <div class="disclaimer">本程序仅供娱乐和传统文化学习，不构成任何专业建议。</div>
+</div>
+
+<script>
+const BAGUA = {
+  "111":["乾","☰"],"110":["兑","☱"],"101":["离","☲"],"100":["震","☳"],
+  "011":["巽","☴"],"010":["坎","☵"],"001":["艮","☶"],"000":["坤","☷"]
+};
+
+const GUA = {
+"111111":["乾为天","元亨利贞。","刚健有力，事情有好的开端，宜积极进取，但需守正。","主动但有节制，避免过刚。"],
+"000000":["坤为地","元亨，利牝马之贞。","柔顺承载，宜跟随不宜领先，稳中求成。","多包容、多配合，先稳住。"],
+"100010":["水雷屯","元亨利贞，勿用有攸往，利建侯。","万事开头难，起步阶段有阻力。","别急，先打基础、找帮手。"],
+"010001":["山水蒙","亨。匪我求童蒙，童蒙求我。","处在蒙昧阶段，需要学习和指引。","多请教，先弄清情况再动。"],
+"111010":["水天需","有孚，光亨，贞吉。利涉大川。","等待时机，耐心守正会有转机。","准备好再行动，不抢时间。"],
+"010111":["天水讼","有孚窒惕，中吉，终凶。","有争执、意见不合，容易起冲突。","少争，尽量协商，退一步。"],
+"010000":["地水师","贞，丈人吉，无咎。","需要组织、纪律和带领。","明确分工，找有经验的人带队。"],
+"000010":["水地比","吉。原筮元永贞，无咎。","亲近合作，互相依靠。","主动示好，选对人合作。"],
+"111011":["风天小畜","亨。密云不雨，自我西郊。","小有积蓄，力量还不够大。","先小步推进，别贪大。"],
+"110111":["天泽履","履虎尾，不咥人，亨。","处境有点险，但谨慎行事可过关。","守礼守规，小心行事。"],
+"111000":["地天泰","小往大来，吉亨。","上下沟通顺畅，运势通达。","趁顺境推进，别松懈。"],
+"000111":["天地否","否之匪人，不利君子贞，大往小来。","沟通不畅，事有阻塞。","先守，少做大动作。"],
+"101111":["天火同人","同人于野，亨。利涉大川，利君子贞。","志同道合，合作有利。","多找人一起做，公开坦诚。"],
+"111101":["火天大有","元亨。","收获丰富，形势好。","把握成果，别骄傲。"],
+"001000":["地山谦","亨，君子有终。","谦虚有礼，容易得到支持。","低调，多让一步。"],
+"000100":["雷地豫","利建侯行师。","有准备、有士气，适合行动。","提前安排，鼓舞气氛。"],
+"100110":["泽雷随","元亨利贞，无咎。","顺势跟随，随机应变。","别硬来，跟对方向。"],
+"011001":["山风蛊","元亨，利涉大川。先甲三日，后甲三日。","有积弊需要整顿。","查漏补缺，处理旧问题。"],
+"110000":["地泽临","元亨利贞。至于八月有凶。","势头上升，宜主动靠近。","趁好时机推进，但留后手。"],
+"000011":["风地观","盥而不荐，有孚颙若。","先观察、再判断。","多看清局势，别急着表态。"],
+"100101":["火雷噬嗑","亨。利用狱。","有障碍要咬开，需要决断。","处理卡点，该断就断。"],
+"101001":["山火贲","亨。小利有攸往。","重在修饰、包装、礼仪。","把表达和形式做好，但别只做表面。"],
+"000001":["山地剥","不利有攸往。","剥落衰退，形势不利。","收缩防守，别硬撑。"],
+"100000":["地雷复","亨。出入无疾，朋来无咎。","开始恢复，转机出现。","从小处重新开始，稳步来。"],
+"100111":["天雷无妄","元亨利贞。其匪正有眚，不利有攸往。","顺其自然，不妄为。","按规矩来，别投机取巧。"],
+"111001":["山天大畜","利贞，不家食吉，利涉大川。","积蓄力量，厚积薄发。","多学多存，准备大动作。"],
+"100001":["山雷颐","贞吉。观颐，自求口实。","注意养身、养心、养资源。","管好嘴和精力，注重长期。"],
+"011110":["泽风大过","栋桡，利有攸往，亨。","压力过大，需要非常手段。","敢调整，但要注意风险。"],
+"010010":["坎为水","习坎，有孚，维心亨，行有尚。","险阻重重，需坚持和智慧。","稳住心，别冒进。"],
+"101101":["离为火","利贞，亨。畜牝牛，吉。","光明依附，需要依托。","找好依靠，保持清明。"],
+"001110":["泽山咸","亨，利贞，取女吉。","感应相通，感情与合作有利。","真诚沟通，别猜。"],
+"011100":["雷风恒","亨，无咎，利贞，利有攸往。","持之以恒，长期稳定。","坚持既定方向，别频繁变。"],
+"001111":["天山遁","亨，小利贞。","该退则退，避开锋芒。","先撤一步，保存实力。"],
+"111100":["雷天大壮","利贞。","气势强盛，但忌鲁莽。","有力量也要守规矩。"],
+"000101":["火地晋","康侯用锡马蕃庶，昼日三接。","上升进步，得到认可。","积极表现，争取机会。"],
+"101000":["地火明夷","利艰贞。","光明受伤，环境压抑。","低调自保，守住本心。"],
+"101011":["风火家人","利女贞。","家庭、内部关系是重点。","先把内部理顺。"],
+"110101":["火泽睽","小事吉。","意见分歧，各走各路。","求同存异，先做小事。"],
+"001010":["水山蹇","利西南，不利东北。利见大人，贞吉。","前进困难，需要绕行和求助。","别硬闯，找人帮忙。"],
+"010100":["雷水解","利西南。无所往，其来复吉。有攸往，夙吉。","困难缓解，问题开始解开。","趁势解决遗留问题。"],
+"110001":["山泽损","有孚，元吉，无咎，可贞，利有攸往。","有减有损，先舍后得。","该放弃的放弃，换来更大空间。"],
+"100011":["风雷益","利有攸往，利涉大川。","增益有利，适合行动。","多给别人，也会得到更多。"],
+"111110":["泽天夬","扬于王庭，孚号有厉。","决断清除，公开处理。","果断但注意方式，别激化。"],
+"011111":["天风姤","女壮，勿用取女。","突然相遇，机会与风险并存。","谨慎接触，别急着深入。"],
+"000110":["泽地萃","亨。王假有庙，利见大人，亨，利贞。","聚集人气、资源。","多组织、多联结。"],
+"011000":["地风升","元亨，用见大人，勿恤，南征吉。","稳步上升，逐步积累。","一步步来，争取提携。"],
+"010110":["泽水困","亨，贞，大人吉，无咎。有言不信。","处境困顿，说话不被信。","少说多做，先脱困。"],
+"011010":["水风井","改邑不改井，无丧无得，往来井井。","基础资源稳定，需维护。","守好根本，持续供给。"],
+"101110":["泽火革","己日乃孚，元亨利贞，悔亡。","变革时机到了。","该改就改，但要选时机。"],
+"011101":["火风鼎","元吉，亨。","更新、稳定、成事。","把新格局立起来。"],
+"100100":["震为雷","亨。震来虩虩，笑言哑哑。","有震动、有惊扰，但能转好。","遇事别慌，先稳住。"],
+"001001":["艮为山","艮其背，不获其身，行其庭，不见其人，无咎。","该停就停，守住边界。","暂停一下，别乱动。"],
+"001011":["风山渐","女归吉，利贞。","循序渐进，慢慢来。","按步骤推进，别跳步。"],
+"110100":["雷泽归妹","征凶，无攸利。","关系或安排不太顺，容易勉强。","别将就，先看清。"],
+"101100":["雷火丰","亨，王假之，勿忧，宜日中。","丰盛兴旺，但盛极需防衰。","趁好时做事，留余地。"],
+"001101":["火山旅","小亨，旅贞吉。","在外漂泊，变动多。","低调随和，先安顿好。"],
+"011011":["巽为风","小亨，利有攸往，利见大人。","顺势渗透，柔性推进。","多沟通，慢慢影响。"],
+"110110":["兑为泽","亨，利贞。","喜悦、交流、合作。","多说好话，多交流，但别浮。"],
+"010011":["风水涣","亨。王假有庙，利涉大川，利贞。","涣散之后需要重新凝聚。","先聚人心，再谈推进。"],
+"110010":["水泽节","亨。苦节不可贞。","有节制、有分寸。","定规矩，但别太苛刻。"],
+"110011":["风泽中孚","豚鱼吉，利涉大川，利贞。","诚信为本，能打动人。","真诚沟通，建立信任。"],
+"001100":["雷山小过","亨，利贞，可小事，不可大事。","小处可过，大事不宜。","做小事、修细节，别冒大险。"],
+"101010":["水火既济","亨，小利贞，初吉终乱。","事情已成，但要防乱。","收尾要稳，别松懈。"],
+"010101":["火水未济","亨，小狐汔济，濡其尾，无攸利。","还没完成，接近成功但需谨慎。","别急，最后一步更小心。"]
+};
+
+const YAO_NAME=["初爻","二爻","三爻","四爻","五爻","上爻"];
+const YAO_POS=["初爻：事情刚起步，宜稳，不宜急。","二爻：处于内卦中位，宜守中、多沟通。","三爻：内卦上位，容易有变动和压力。","四爻：外卦初位，事情开始外显，注意外部反应。","五爻：尊位，是关键决策位，宜谨慎把握。","上爻：事情末端，容易过度，宜收尾和反思。"];
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function tossOnce(){const coins=[];for(let i=0;i<3;i++)coins.push(Math.random()<0.5?1:0);const yang=coins.reduce((a,b)=>a+b,0);if(yang===0)return{coins,type:"老阴",yin:0,moving:true};if(yang===1)return{coins,type:"少阳",yin:1,moving:false};if(yang===2)return{coins,type:"少阴",yin:0,moving:false};return{coins,type:"老阳",yin:1,moving:true};}
+function getGua(key){const l=BAGUA[key.slice(0,3)],u=BAGUA[key.slice(3,6)],d=GUA[key]||["未知卦","—","—","—"];return{name:d[0],guaci:d[1],plain:d[2],advice:d[3],lowerName:l[0],lowerSym:l[1],upperName:u[0],upperSym:u[1]};}
+function yaoLine(v,moving){return (v===1?"━━━━━━━":"━━━ ━━━")+(moving?"  ○动":"");}
+function renderGuaCard(title,gua,yao,movingFlags,extraNote){let lines="";for(let i=5;i>=0;i--){lines+=`<div class="yao-line ${movingFlags&&movingFlags[i]?"moving":""}">${YAO_NAME[i]}  ${yaoLine(yao[i],movingFlags&&movingFlags[i])}</div>`;}return `<div class="card"><h2>${title}</h2><p><span class="gua-name">${gua.name}</span><span class="tag">上卦 ${gua.upperName} ${gua.upperSym}</span><span class="tag">下卦 ${gua.lowerName} ${gua.lowerSym}</span></p><p class="muted">卦象（从上爻到初爻）</p><div>${lines}</div><p><strong>卦辞：</strong>${gua.guaci}</p><p><strong>白话：</strong>${gua.plain}</p><p><strong>建议：</strong>${gua.advice}</p>${extraNote?`<p class="muted">${extraNote}</p>`:""}</div>`;}
+
+function divine(){
+  const qEl=document.getElementById("question");
+  const resultEl=document.getElementById("result");
+  const question=qEl.value.trim();
+  if(!question){resultEl.innerHTML=`<div class="card"><p class="moving">请先输入你想问的事。</p></div>`;qEl.focus();return;}
+
+  const throws=[];for(let i=0;i<6;i++)throws.push(tossOnce());
+  const benYao=throws.map(t=>t.yin);
+  const movingFlags=throws.map(t=>t.moving);
+  const bianYao=throws.map(t=>t.moving?(t.yin===1?0:1):t.yin);
+  const benKey=benYao.join(""),bianKey=bianYao.join("");
+  const benGua=getGua(benKey),bianGua=getGua(bianKey);
+  const movingList=[];throws.forEach((t,i)=>{if(t.moving)movingList.push(i);});
+  const hasMoving=movingList.length>0;
+
+  let throwHtml="";
+  throws.forEach((t,i)=>{const coinText=t.coins.map(c=>c===1?"正":"反").join(" ");throwHtml+=`<div class="yao-line ${t.moving?"moving":""}">${YAO_NAME[i]}：${coinText} → ${t.type}${t.moving?"（动爻）":""}</div>`;});
+
+  let movingHtml=hasMoving?movingList.map(i=>`<li>${YAO_POS[i]}</li>`).join(""):`<li>本卦没有动爻，说明事情相对稳定，以本卦为主来看。</li>`;
+  let bianNote=hasMoving?"有动爻，变卦表示事情发展变化的趋势。":"本卦无动爻，变卦与本卦相同，表示事情暂无大变化。";
+
+  let synth="";
+  if(!hasMoving){synth=`<p>本卦是 <strong>${benGua.name}</strong>，没有动爻，整体以稳定为主。${benGua.plain}</p><p>建议：${benGua.advice}</p>`;}
+  else{synth=`<p><strong>现状看本卦：</strong>${benGua.name}。${benGua.plain}</p><p><strong>趋势看变卦：</strong>${bianGua.name}。${bianGua.plain}</p><p><strong>变化点：</strong>有 ${movingList.length} 个动爻（${movingList.map(i=>YAO_NAME[i]).join("、")}），说明事情不是一成不变，关键变化在这些位置。</p><p><strong>综合建议：</strong>先按本卦的建议“${benGua.advice}”，再结合变卦的趋势“${bianGua.advice}”，两头都留一点余地。</p>`;}
+
+  const now=new Date().toLocaleString("zh-CN",{hour12:false});
+  resultEl.innerHTML=`
+    <div class="card"><h2>你问的问题</h2><p>${escapeHtml(question)}</p><p class="muted">起卦时间：${now}</p></div>
+    <div class="card"><h2>六次投掷结果</h2>${throwHtml}<p class="muted">说明：正面记为阳，反面记为阴；0 阳为老阴，1 阳为少阳，2 阳为少阴，3 阳为老阳。老阴、老阳为动爻。</p></div>
+    ${renderGuaCard("本卦",benGua,benYao,movingFlags,"")}
+    <div class="card"><h2>动爻</h2>${hasMoving?`<p>动爻位置：${movingList.map(i=>YAO_NAME[i]).join("、")}</p>`:`<p>无动爻。</p>`}<ul>${movingHtml}</ul></div>
+    ${renderGuaCard("变卦",bianGua,bianYao,null,bianNote)}
+    <div class="card"><h2>综合解读</h2>${synth}<p class="muted">占卜结果仅供传统文化娱乐参考，不作为医疗、法律、投资等专业决策依据。</p></div>
+  `;
+  resultEl.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+document.getElementById("startBtn").addEventListener("click",divine);
+document.getElementById("resetBtn").addEventListener("click",()=>{document.getElementById("question").value="";document.getElementById("result").innerHTML="";document.getElementById("question").focus();});
+</script>
+</body>
+</html>

@@ -34,7 +34,22 @@
   .jx-up { background:#e6f2e1; color:#2f6b2a; }
   .jx-mid { background:#f5edda; color:#8a5a1a; }
   .jx-bad { background:#fbe3df; color:#a82c1f; }
-  .poem { font-size:18px; line-height:1.9; color:#3d3226; background:#faf5e9; border-radius:10px; padding:12px; margin:10px 0; font-weight:bold; letter-spacing:1px; }
+  .poem {
+    font-size: clamp(14px, 4vw, 17px);
+    line-height: 2;
+    color:#3d3226;
+    background:#faf5e9;
+    border-radius:10px;
+    padding:12px 10px;
+    margin:10px 0;
+    font-weight:bold;
+    letter-spacing:0.5px;
+    overflow-x:auto;
+  }
+  .poem-line {
+    display:block;
+    white-space:nowrap;
+  }
   .story { background:#f4f8f1; border-left:4px solid #3f5c38; border-radius:8px; padding:12px; margin:10px 0; }
   .story h3 { margin:0 0 6px; font-size:15px; color:#3f5c38; }
   .source { background:#f5f2ea; border-radius:8px; padding:8px 12px; margin-top:10px; font-size:12px; color:#8a7f70; word-break:break-all; }
@@ -53,7 +68,7 @@
   </div>
 
   <div class="panel">
-    <textarea id="question" placeholder="请输入你想问的事，例如：这次考试顺利吗？"></textarea>
+    <textarea id="question" placeholder="可不填，直接点按钮起卦/抽签；也可输入想问的事"></textarea>
     <div class="btns">
       <button id="actionBtn" class="primary" onclick="doAction()">开始起卦</button>
       <button class="secondary" onclick="doReset()">重新开始</button>
@@ -64,11 +79,9 @@
   <div class="disclaimer">本程序仅供娱乐和传统文化学习，不构成任何专业建议。</div>
 </div>
 
-<!-- 两个数据文件：1-50 和 51-100 -->
 <script src="lots1.js"></script>
 <script src="lots2.js"></script>
 <script>
-/* 合并签文数据，缺 lots2.js 时也能运行 1-50 */
 const LOTS = Object.assign({}, window.LOTS_PART1 || {}, window.LOTS_PART2 || {});
 
 const BAGUA = {
@@ -154,7 +167,7 @@ function switchMode(mode){
   document.getElementById("tabLiuyao").classList.toggle("active", mode==="liuyao");
   document.getElementById("tabQian").classList.toggle("active", mode==="qian");
   document.getElementById("actionBtn").textContent = mode==="liuyao" ? "开始起卦" : "抽 签";
-  document.getElementById("question").placeholder = mode==="liuyao" ? "请输入你想问的事，例如：这次考试顺利吗？" : "请先默念想问的事，再点抽签...";
+  document.getElementById("question").placeholder = mode==="liuyao" ? "可不填，直接起卦；也可输入想问的事" : "可不填，直接抽签；也可默念想问的事";
   document.getElementById("result").innerHTML = "";
   updateSub();
 }
@@ -175,11 +188,8 @@ function doReset(){
 }
 
 function doAction(){
-  const q = document.getElementById("question").value.trim();
-  if(!q){
-    document.getElementById("result").innerHTML = `<div class="card"><p class="moving">请先输入你想问的事。</p></div>`;
-    return;
-  }
+  const raw = document.getElementById("question").value.trim();
+  const q = raw || "未填写具体问题（按近期运势/当下心事起卦）";
   if(currentMode==="liuyao") divineLiuyao(q);
   else divineQian(q);
 }
@@ -236,7 +246,31 @@ function divineLiuyao(question){
   resultEl.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-/* ================= 观音灵签详细版 ================= */
+/* ================= 签诗两行排版 ================= */
+function formatPoem(poem){
+  const s = String(poem).trim();
+  let parts = s.split(/[，,。；;！？!?]/).map(x=>x.trim()).filter(Boolean);
+
+  if(parts.length === 4){
+    return `<span class="poem-line">${parts[0]}，${parts[1]}。</span><span class="poem-line">${parts[2]}，${parts[3]}。</span>`;
+  }
+
+  // 兜底：按句号问号叹号分句，两句一行
+  let sentences = s.match(/[^。！？!?]+[。！？!?]?/g) || [s];
+  sentences = sentences.map(x=>x.trim()).filter(Boolean);
+
+  if(sentences.length <= 2){
+    return sentences.map(x=>`<span class="poem-line">${x}</span>`).join("");
+  }
+
+  let lines = [];
+  for(let i=0;i<sentences.length;i+=2){
+    lines.push(sentences[i] + (sentences[i+1] || ""));
+  }
+  return lines.map(x=>`<span class="poem-line">${x}</span>`).join("");
+}
+
+/* ================= 观音灵签 ================= */
 function divineQian(question){
   const resultEl=document.getElementById("result");
   const keys = Object.keys(LOTS).map(Number);
@@ -270,7 +304,7 @@ function divineQian(question){
         <span class="lot-jx ${jxClass}">${jx}</span>
         <span class="tag">典故：${allusion}</span>
       </p>
-      <div class="poem">${poem}</div>
+      <div class="poem">${formatPoem(poem)}</div>
       <p><strong>解曰 / 圣意：</strong>${jie}</p>
       <p><strong>分项断语：</strong>${fenxiang}</p>
       <p><strong>针对你所问：</strong>${advice}</p>

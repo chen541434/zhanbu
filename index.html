@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>周易六爻 · 观音灵签（详细典故版）</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -10,86 +10,274 @@
 <link rel="icon" type="image/jpeg" href="/zhanbu/icon.jpg?v=3">
 <link rel="apple-touch-icon" href="/zhanbu/icon.jpg?v=3">
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#f5f2ea; color:#2f2a24; line-height:1.7; }
-  .wrap { max-width:860px; margin:0 auto; padding:0 14px 90px; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    background: #f5f2ea;
+    color: #2f2a24;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { min-height: 100vh; min-height: 100dvh; }
 
-  /* 顶部固定区 */
-  .sticky-top {
+  .app {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: clamp(42px, 14vh, 130px) 16px 84px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    transition: padding .22s ease;
+  }
+  body.has-result .app {
+    padding-top: 0;
+  }
+
+  .top-bar {
+    width: 100%;
+    padding: 0 0 10px;
+  }
+  body.has-result .top-bar {
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: 30;
     background: #f5f2ea;
-    margin: 0 -14px 10px;
-    padding: 10px 14px 8px;
-    box-shadow: 0 4px 8px rgba(120,100,70,.08);
+    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-bottom: 8px;
+    box-shadow: 0 4px 12px rgba(120, 100, 70, .12);
   }
 
-  h1 { text-align:center; font-size:20px; margin:2px 0 2px; letter-spacing:2px; }
-  .sub { text-align:center; color:#8a7f70; font-size:12px; margin:0 0 8px; }
-  .tabs { display:flex; gap:8px; margin-bottom:8px; }
-  .tabs button { flex:1; padding:8px; border:1px solid #d8cdb9; border-radius:10px; background:#ede6d8; color:#5b4d3a; font-size:14px; font-weight:bold; cursor:pointer; }
-  .tabs button.active { background:#8b5e2b; color:#fff; border-color:#8b5e2b; }
-  .panel { background:#fffdf8; border:1px solid #e4dccd; border-radius:14px; padding:10px; box-shadow:0 3px 10px rgba(120,100,70,.06); margin-bottom:0; }
+  h1 {
+    text-align: center;
+    font-size: 23px;
+    margin: 0 0 6px;
+    letter-spacing: 2px;
+  }
+  .sub {
+    text-align: center;
+    color: #8a7f70;
+    font-size: 12px;
+    margin: 0 0 18px;
+  }
 
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    width: 100%;
+  }
+  .tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 6px;
+    border: 1px solid #d8cdb9;
+    border-radius: 10px;
+    background: #ede6d8;
+    color: #5b4d3a;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tabs button.active {
+    background: #8b5e2b;
+    color: #fff;
+    border-color: #8b5e2b;
+  }
+
+  .panel {
+    width: 100%;
+    background: #fffdf8;
+    border: 1px solid #e4dccd;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 3px 10px rgba(120, 100, 70, .06);
+  }
+
+  /* 初始三行，出结果后收成一行 */
   #question {
-    width:100%;
-    height:44px;
-    line-height:1.4;
-    border:1px solid #d8cdb9;
-    border-radius:10px;
-    padding:8px 12px;
-    font-size:15px;
-    font-family:inherit;
-    background:#fff;
-    color:#2f2a24;
-    outline:none;
-    display:block;
+    width: 100%;
+    height: 92px;
+    min-height: 92px;
+    line-height: 1.5;
+    border: 1px solid #d8cdb9;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 16px;
+    font-family: inherit;
+    background: #fff;
+    color: #2f2a24;
+    outline: none;
+    display: block;
+    resize: none;
+    overflow-y: auto;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: height .22s ease, min-height .22s ease, padding .22s ease;
   }
-  #question:focus { border-color:#b99a5f; }
+  #question:focus { border-color: #b99a5f; }
 
-  .btns { display:flex; gap:8px; margin-top:8px; }
-  .btns button { flex:1; min-width:100px; padding:9px 12px; border:none; border-radius:10px; font-size:14px; cursor:pointer; font-family:inherit; }
-  .primary { background:#8b5e2b; color:#fff; font-weight:bold; }
-  .primary:hover { background:#744a1f; }
-  .secondary { background:#ede6d8; color:#5b4d3a; }
-  .secondary:hover { background:#e2d8c4; }
+  body.has-result #question {
+    height: 42px;
+    min-height: 42px;
+    line-height: 1.4;
+    padding: 8px 12px;
+    overflow-y: hidden;
+  }
 
-  .card { background:#fffdf8; border:1px solid #e4dccd; border-radius:14px; padding:14px 16px; margin-bottom:12px; box-shadow:0 3px 10px rgba(120,100,70,.05); }
-  .card h2 { font-size:16px; margin:0 0 8px; padding-left:10px; border-left:4px solid #b99a5f; color:#6b4f2a; }
-  .card p { margin:6px 0; }
-  .yao-line { font-family:"SFMono-Regular",Consolas,monospace; font-size:16px; letter-spacing:1px; margin:4px 0; white-space:nowrap; overflow-x:auto; }
-  .moving { color:#b23a2b; font-weight:700; }
-  .tag { display:inline-block; background:#f0e8d8; color:#6b4f2a; border-radius:6px; padding:1px 8px; font-size:13px; margin-left:6px; }
-  .gua-name { font-size:20px; font-weight:700; color:#3d3226; }
-  .lot-no { font-size:22px; font-weight:700; color:#b23a2b; }
-  .lot-jx { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:bold; margin-left:8px; }
-  .jx-up { background:#e6f2e1; color:#2f6b2a; }
-  .jx-mid { background:#f5edda; color:#8a5a1a; }
-  .jx-bad { background:#fbe3df; color:#a82c1f; }
+  .btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    width: 100%;
+  }
+  .btns button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 11px 6px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .primary { background: #8b5e2b; color: #fff; font-weight: bold; }
+  .primary:hover { background: #744a1f; }
+  .secondary { background: #ede6d8; color: #5b4d3a; }
+  .secondary:hover { background: #e2d8c4; }
+
+  body.has-result h1 { font-size: 18px; margin-bottom: 0; }
+  body.has-result .sub { display: none; }
+  body.has-result .tabs { margin-bottom: 8px; }
+  body.has-result .tabs button { padding: 7px 6px; font-size: 13px; }
+  body.has-result .panel { padding: 8px; }
+  body.has-result .btns { margin-top: 6px; }
+  body.has-result .btns button { padding: 8px 6px; font-size: 13px; }
+
+  #result {
+    width: 100%;
+    padding-top: 8px;
+  }
+
+  .card {
+    width: 100%;
+    background: #fffdf8;
+    border: 1px solid #e4dccd;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(120, 100, 70, .05);
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  .card h2 {
+    font-size: 15px;
+    margin: 0 0 8px;
+    padding-left: 9px;
+    border-left: 4px solid #b99a5f;
+    color: #6b4f2a;
+  }
+  .card p { margin: 5px 0; font-size: 14px; }
+
+  .yao-line {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    margin: 4px 0;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .moving { color: #b23a2b; font-weight: 700; }
+
+  .tag {
+    display: inline-block;
+    background: #f0e8d8;
+    color: #6b4f2a;
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 12px;
+    margin: 2px 4px 2px 0;
+  }
+  .gua-name { font-size: 19px; font-weight: 700; color: #3d3226; }
+  .lot-no { font-size: 20px; font-weight: 700; color: #b23a2b; }
+  .lot-jx {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-left: 6px;
+  }
+  .jx-up { background: #e6f2e1; color: #2f6b2a; }
+  .jx-mid { background: #f5edda; color: #8a5a1a; }
+  .jx-bad { background: #fbe3df; color: #a82c1f; }
+
   .poem {
-    font-size: clamp(14px, 4vw, 17px);
-    line-height: 2;
-    color:#3d3226;
-    background:#faf5e9;
-    border-radius:10px;
-    padding:12px 10px;
-    margin:10px 0;
-    font-weight:bold;
-    letter-spacing:0.5px;
-    overflow-x:auto;
+    font-size: clamp(12px, 3.6vw, 17px);
+    line-height: 1.9;
+    color: #3d3226;
+    background: #faf5e9;
+    border-radius: 10px;
+    padding: 10px 8px;
+    margin: 8px 0;
+    font-weight: bold;
+    letter-spacing: 0;
+    width: 100%;
+    overflow: hidden;
   }
-  .poem-line { display:block; white-space:nowrap; }
-  .story { background:#f4f8f1; border-left:4px solid #3f5c38; border-radius:8px; padding:12px; margin:10px 0; }
-  .story h3 { margin:0 0 6px; font-size:15px; color:#3f5c38; }
-  .source { background:#f5f2ea; border-radius:8px; padding:8px 12px; margin-top:10px; font-size:12px; color:#8a7f70; word-break:break-all; }
-  .muted { color:#8a7f70; font-size:13px; }
-  .disclaimer { position:fixed; left:0; right:0; bottom:0; background:#efe8da; border-top:1px solid #ddd2bd; text-align:center; font-size:12px; color:#7a6d5a; padding:8px 12px; z-index:30; }
+  .poem-line {
+    display: block;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .story {
+    background: #f4f8f1;
+    border-left: 4px solid #3f5c38;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 8px 0;
+  }
+  .story h3 { margin: 0 0 6px; font-size: 14px; color: #3f5c38; }
+  .source {
+    background: #f5f2ea;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #8a7f70;
+    word-break: break-word;
+  }
+  .muted { color: #8a7f70; font-size: 12px; }
+
+  .disclaimer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #efe8da;
+    border-top: 1px solid #ddd2bd;
+    text-align: center;
+    font-size: 11px;
+    color: #7a6d5a;
+    padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+    z-index: 40;
+    line-height: 1.4;
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="sticky-top">
+<div class="app" id="app">
+  <header class="top-bar" id="topBar">
     <h1>周易六爻 · 观音灵签</h1>
     <p class="sub" id="subTitle">传统民俗娱乐 · 本卦变卦 · 百签典故出处</p>
 
@@ -99,15 +287,15 @@
     </div>
 
     <div class="panel">
-      <input id="question" type="text" autocomplete="off" placeholder="录入心中所想，不填也可">
+      <textarea id="question" rows="3" placeholder="录入想问的事或心中所想，不填也可直接起卦/抽签"></textarea>
       <div class="btns">
         <button id="actionBtn" class="primary" onclick="doAction()">开始起卦</button>
         <button class="secondary" onclick="doReset()">重新开始</button>
       </div>
     </div>
-  </div>
+  </header>
 
-  <div id="result"></div>
+  <main id="result"></main>
   <div class="disclaimer">本程序仅供娱乐和传统文化学习，不构成任何专业建议。</div>
 </div>
 
@@ -191,7 +379,9 @@ const GUA = {
 const YAO_NAME=["初爻","二爻","三爻","四爻","五爻","上爻"];
 const YAO_POS=["初爻：事情刚起步，宜稳，不宜急。","二爻：处于内卦中位，宜守中、多沟通。","三爻：内卦上位，容易有变动和压力。","四爻：外卦初位，事情开始外显，注意外部反应。","五爻：尊位，是关键决策位，宜谨慎把握。","上爻：事情末端，容易过度，宜收尾和反思。"];
 
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 let currentMode = "liuyao";
 
 function switchMode(mode){
@@ -199,9 +389,9 @@ function switchMode(mode){
   document.getElementById("tabLiuyao").classList.toggle("active", mode==="liuyao");
   document.getElementById("tabQian").classList.toggle("active", mode==="qian");
   document.getElementById("actionBtn").textContent = mode==="liuyao" ? "开始起卦" : "抽 签";
-  document.getElementById("question").placeholder = "录入想问的事或心中所想，不填也可直接起卦/抽签";
   document.getElementById("result").innerHTML = "";
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  document.body.classList.remove("has-result");
+  window.scrollTo({ top: 0, behavior: "auto" });
   updateSub();
 }
 
@@ -217,6 +407,8 @@ function updateSub(){
 function doReset(){
   document.getElementById("question").value = "";
   document.getElementById("result").innerHTML = "";
+  document.body.classList.remove("has-result");
+  window.scrollTo({ top: 0, behavior: "smooth" });
   document.getElementById("question").focus();
 }
 
@@ -228,12 +420,23 @@ function doAction(){
 }
 
 function scrollToResult(){
-  const sticky = document.querySelector(".sticky-top");
-  const offset = sticky ? sticky.offsetHeight : 0;
-  const resultEl = document.getElementById("result");
-  const top = resultEl.getBoundingClientRect().top + window.pageYOffset - offset - 6;
-  window.scrollTo({ top: Math.max(top, 0), behavior: "smooth" });
+  document.body.classList.add("has-result");
+  requestAnimationFrame(() => {
+    const topBar = document.getElementById("topBar");
+    const resultEl = document.getElementById("result");
+    const offset = topBar ? topBar.getBoundingClientRect().height : 0;
+    const top = resultEl.getBoundingClientRect().top + window.pageYOffset - offset - 4;
+    window.scrollTo({ top: Math.max(top, 0), behavior: "smooth" });
+  });
 }
+
+/* 回车直接起卦/抽签（Shift+回车换行） */
+document.getElementById("question").addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !e.shiftKey){
+    e.preventDefault();
+    doAction();
+  }
+});
 
 /* ================= 六爻 ================= */
 function tossOnce(){
@@ -251,7 +454,9 @@ function getGua(key){
 function yaoLine(v,moving){return (v===1?"━━━━━━━":"━━━ ━━━")+(moving?"  ○动":"");}
 function renderGuaCard(title,gua,yao,movingFlags,extraNote){
   let lines="";
-  for(let i=5;i>=0;i--){lines+=`<div class="yao-line ${movingFlags&&movingFlags[i]?"moving":""}">${YAO_NAME[i]}  ${yaoLine(yao[i],movingFlags&&movingFlags[i])}</div>`;}
+  for(let i=5;i>=0;i--){
+    lines+=`<div class="yao-line ${movingFlags&&movingFlags[i]?"moving":""}">${YAO_NAME[i]}  ${yaoLine(yao[i],movingFlags&&movingFlags[i])}</div>`;
+  }
   return `<div class="card"><h2>${title}</h2><p><span class="gua-name">${gua.name}</span><span class="tag">上卦 ${gua.upperName} ${gua.upperSym}</span><span class="tag">下卦 ${gua.lowerName} ${gua.lowerSym}</span></p><p class="muted">卦象（从上爻到初爻）</p><div>${lines}</div><p><strong>卦辞：</strong>${gua.guaci}</p><p><strong>白话：</strong>${gua.plain}</p><p><strong>建议：</strong>${gua.advice}</p>${extraNote?`<p class="muted">${extraNote}</p>`:""}</div>`;
 }
 
@@ -266,14 +471,20 @@ function divineLiuyao(question){
   const hasMoving=movingList.length>0;
 
   let throwHtml="";
-  throws.forEach((t,i)=>{const coinText=t.coins.map(c=>c===1?"正":"反").join(" ");throwHtml+=`<div class="yao-line ${t.moving?"moving":""}">${YAO_NAME[i]}：${coinText} → ${t.type}${t.moving?"（动爻）":""}</div>`;});
+  throws.forEach((t,i)=>{
+    const coinText=t.coins.map(c=>c===1?"正":"反").join(" ");
+    throwHtml+=`<div class="yao-line ${t.moving?"moving":""}">${YAO_NAME[i]}：${coinText} → ${t.type}${t.moving?"（动爻）":""}</div>`;
+  });
 
   let movingHtml=hasMoving?movingList.map(i=>`<li>${YAO_POS[i]}</li>`).join(""):`<li>本卦没有动爻，说明事情相对稳定，以本卦为主来看。</li>`;
   let bianNote=hasMoving?"有动爻，变卦表示事情发展变化的趋势。":"本卦无动爻，变卦与本卦相同，表示事情暂无大变化。";
 
   let synth="";
-  if(!hasMoving){synth=`<p>本卦是 <strong>${benGua.name}</strong>，没有动爻，整体以稳定为主。${benGua.plain}</p><p>建议：${benGua.advice}</p>`;}
-  else{synth=`<p><strong>现状看本卦：</strong>${benGua.name}。${benGua.plain}</p><p><strong>趋势看变卦：</strong>${bianGua.name}。${bianGua.plain}</p><p><strong>变化点：</strong>有 ${movingList.length} 个动爻（${movingList.map(i=>YAO_NAME[i]).join("、")}）。</p><p><strong>综合建议：</strong>先按本卦建议“${benGua.advice}”，再结合变卦趋势“${bianGua.advice}”，留有余地。</p>`;}
+  if(!hasMoving){
+    synth=`<p>本卦是 <strong>${benGua.name}</strong>，没有动爻，整体以稳定为主。${benGua.plain}</p><p>建议：${benGua.advice}</p>`;
+  }else{
+    synth=`<p><strong>现状看本卦：</strong>${benGua.name}。${benGua.plain}</p><p><strong>趋势看变卦：</strong>${bianGua.name}。${bianGua.plain}</p><p><strong>变化点：</strong>有 ${movingList.length} 个动爻（${movingList.map(i=>YAO_NAME[i]).join("、")}）。</p><p><strong>综合建议：</strong>先按本卦建议“${benGua.advice}”，再结合变卦趋势“${bianGua.advice}”，留有余地。</p>`;
+  }
 
   const now=new Date().toLocaleString("zh-CN",{hour12:false});
   resultEl.innerHTML=`
@@ -287,7 +498,7 @@ function divineLiuyao(question){
   scrollToResult();
 }
 
-/* ================= 签诗两行排版 ================= */
+/* ================= 签诗两行 ================= */
 function formatPoem(poem){
   const s = String(poem).trim();
   let parts = s.split(/[，,。；;！？!?]/).map(x=>x.trim()).filter(Boolean);
@@ -314,7 +525,10 @@ function formatPoem(poem){
 function divineQian(question){
   const resultEl=document.getElementById("result");
   const keys = Object.keys(LOTS).map(Number);
-  if(!keys.length){ resultEl.innerHTML = `<div class="card"><p class="moving">签文数据未加载。</p></div>`; return; }
+  if(!keys.length){
+    resultEl.innerHTML = `<div class="card"><p class="moving">签文数据未加载。</p></div>`;
+    return;
+  }
 
   const num = keys[Math.floor(Math.random()*keys.length)];
   const [jx, allusion, poem, jie, fenxiang, story, source] = LOTS[num];

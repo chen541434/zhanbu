@@ -7,26 +7,54 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="占卜灵签">
-<link rel="icon" type="image/jpeg" href="/zhanbu/icon.jpg?v=2">
-<link rel="apple-touch-icon" href="/zhanbu/icon.jpg?v=2">
+<link rel="icon" type="image/jpeg" href="/zhanbu/icon.jpg?v=3">
+<link rel="apple-touch-icon" href="/zhanbu/icon.jpg?v=3">
 <style>
   * { box-sizing: border-box; }
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#f5f2ea; color:#2f2a24; line-height:1.7; }
-  .wrap { max-width:860px; margin:0 auto; padding:20px 14px 90px; }
-  h1 { text-align:center; font-size:23px; margin:8px 0 4px; letter-spacing:2px; }
-  .sub { text-align:center; color:#8a7f70; font-size:13px; margin:0 0 16px; }
-  .tabs { display:flex; gap:8px; margin-bottom:14px; }
-  .tabs button { flex:1; padding:10px; border:1px solid #d8cdb9; border-radius:10px; background:#ede6d8; color:#5b4d3a; font-size:15px; font-weight:bold; cursor:pointer; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 14px 90px; }
+
+  /* 顶部固定区 */
+  .sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #f5f2ea;
+    margin: 0 -14px 10px;
+    padding: 10px 14px 8px;
+    box-shadow: 0 4px 8px rgba(120,100,70,.08);
+  }
+
+  h1 { text-align:center; font-size:20px; margin:2px 0 2px; letter-spacing:2px; }
+  .sub { text-align:center; color:#8a7f70; font-size:12px; margin:0 0 8px; }
+  .tabs { display:flex; gap:8px; margin-bottom:8px; }
+  .tabs button { flex:1; padding:8px; border:1px solid #d8cdb9; border-radius:10px; background:#ede6d8; color:#5b4d3a; font-size:14px; font-weight:bold; cursor:pointer; }
   .tabs button.active { background:#8b5e2b; color:#fff; border-color:#8b5e2b; }
-  .panel { background:#fffdf8; border:1px solid #e4dccd; border-radius:14px; padding:16px; box-shadow:0 3px 10px rgba(120,100,70,.06); margin-bottom:16px; }
-  textarea { width:100%; min-height:72px; resize:vertical; border:1px solid #d8cdb9; border-radius:10px; padding:10px; font-size:16px; font-family:inherit; background:#fff; color:#2f2a24; outline:none; }
-  textarea:focus { border-color:#b99a5f; }
-  .btns { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
-  .btns button { flex:1; min-width:110px; padding:12px 14px; border:none; border-radius:10px; font-size:15px; cursor:pointer; font-family:inherit; }
+  .panel { background:#fffdf8; border:1px solid #e4dccd; border-radius:14px; padding:10px; box-shadow:0 3px 10px rgba(120,100,70,.06); margin-bottom:0; }
+
+  #question {
+    width:100%;
+    height:44px;
+    line-height:1.4;
+    border:1px solid #d8cdb9;
+    border-radius:10px;
+    padding:8px 12px;
+    font-size:15px;
+    font-family:inherit;
+    background:#fff;
+    color:#2f2a24;
+    outline:none;
+    display:block;
+  }
+  #question:focus { border-color:#b99a5f; }
+
+  .btns { display:flex; gap:8px; margin-top:8px; }
+  .btns button { flex:1; min-width:100px; padding:9px 12px; border:none; border-radius:10px; font-size:14px; cursor:pointer; font-family:inherit; }
   .primary { background:#8b5e2b; color:#fff; font-weight:bold; }
   .primary:hover { background:#744a1f; }
   .secondary { background:#ede6d8; color:#5b4d3a; }
   .secondary:hover { background:#e2d8c4; }
+
   .card { background:#fffdf8; border:1px solid #e4dccd; border-radius:14px; padding:14px 16px; margin-bottom:12px; box-shadow:0 3px 10px rgba(120,100,70,.05); }
   .card h2 { font-size:16px; margin:0 0 8px; padding-left:10px; border-left:4px solid #b99a5f; color:#6b4f2a; }
   .card p { margin:6px 0; }
@@ -51,32 +79,31 @@
     letter-spacing:0.5px;
     overflow-x:auto;
   }
-  .poem-line {
-    display:block;
-    white-space:nowrap;
-  }
+  .poem-line { display:block; white-space:nowrap; }
   .story { background:#f4f8f1; border-left:4px solid #3f5c38; border-radius:8px; padding:12px; margin:10px 0; }
   .story h3 { margin:0 0 6px; font-size:15px; color:#3f5c38; }
   .source { background:#f5f2ea; border-radius:8px; padding:8px 12px; margin-top:10px; font-size:12px; color:#8a7f70; word-break:break-all; }
   .muted { color:#8a7f70; font-size:13px; }
-  .disclaimer { position:fixed; left:0; right:0; bottom:0; background:#efe8da; border-top:1px solid #ddd2bd; text-align:center; font-size:12px; color:#7a6d5a; padding:8px 12px; z-index:10; }
+  .disclaimer { position:fixed; left:0; right:0; bottom:0; background:#efe8da; border-top:1px solid #ddd2bd; text-align:center; font-size:12px; color:#7a6d5a; padding:8px 12px; z-index:30; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>周易六爻 · 观音灵签</h1>
-  <p class="sub" id="subTitle">传统民俗娱乐 · 本卦变卦 · 百签典故出处</p>
+  <div class="sticky-top">
+    <h1>周易六爻 · 观音灵签</h1>
+    <p class="sub" id="subTitle">传统民俗娱乐 · 本卦变卦 · 百签典故出处</p>
 
-  <div class="tabs">
-    <button id="tabLiuyao" class="active" onclick="switchMode('liuyao')">周易六爻</button>
-    <button id="tabQian" onclick="switchMode('qian')">观音灵签</button>
-  </div>
+    <div class="tabs">
+      <button id="tabLiuyao" class="active" onclick="switchMode('liuyao')">周易六爻</button>
+      <button id="tabQian" onclick="switchMode('qian')">观音灵签</button>
+    </div>
 
-  <div class="panel">
-    <textarea id="question" placeholder="可不填，直接点按钮起卦/抽签；也可输入想问的事"></textarea>
-    <div class="btns">
-      <button id="actionBtn" class="primary" onclick="doAction()">开始起卦</button>
-      <button class="secondary" onclick="doReset()">重新开始</button>
+    <div class="panel">
+      <input id="question" type="text" autocomplete="off" placeholder="录入心中所想，不填也可">
+      <div class="btns">
+        <button id="actionBtn" class="primary" onclick="doAction()">开始起卦</button>
+        <button class="secondary" onclick="doReset()">重新开始</button>
+      </div>
     </div>
   </div>
 
@@ -172,8 +199,9 @@ function switchMode(mode){
   document.getElementById("tabLiuyao").classList.toggle("active", mode==="liuyao");
   document.getElementById("tabQian").classList.toggle("active", mode==="qian");
   document.getElementById("actionBtn").textContent = mode==="liuyao" ? "开始起卦" : "抽 签";
-  document.getElementById("question").placeholder = mode==="liuyao" ? "可不填，直接起卦；也可输入想问的事" : "可不填，直接抽签；也可默念想问的事";
+  document.getElementById("question").placeholder = "录入想问的事或心中所想，不填也可直接起卦/抽签";
   document.getElementById("result").innerHTML = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
   updateSub();
 }
 
@@ -197,6 +225,14 @@ function doAction(){
   const q = raw || "未填写具体问题（按近期运势/当下心事起卦）";
   if(currentMode==="liuyao") divineLiuyao(q);
   else divineQian(q);
+}
+
+function scrollToResult(){
+  const sticky = document.querySelector(".sticky-top");
+  const offset = sticky ? sticky.offsetHeight : 0;
+  const resultEl = document.getElementById("result");
+  const top = resultEl.getBoundingClientRect().top + window.pageYOffset - offset - 6;
+  window.scrollTo({ top: Math.max(top, 0), behavior: "smooth" });
 }
 
 /* ================= 六爻 ================= */
@@ -248,7 +284,7 @@ function divineLiuyao(question){
     ${renderGuaCard("变卦",bianGua,bianYao,null,bianNote)}
     <div class="card"><h2>综合解读</h2>${synth}<p class="muted">占卜结果仅供传统文化娱乐参考。</p></div>
   `;
-  resultEl.scrollIntoView({behavior:"smooth",block:"start"});
+  scrollToResult();
 }
 
 /* ================= 签诗两行排版 ================= */
@@ -260,7 +296,6 @@ function formatPoem(poem){
     return `<span class="poem-line">${parts[0]}，${parts[1]}。</span><span class="poem-line">${parts[2]}，${parts[3]}。</span>`;
   }
 
-  // 兜底：按句号问号叹号分句，两句一行
   let sentences = s.match(/[^。！？!?]+[。！？!?]?/g) || [s];
   sentences = sentences.map(x=>x.trim()).filter(Boolean);
 
@@ -322,7 +357,7 @@ function divineQian(question){
       <div class="source">出处：${source}</div>
     </div>
   `;
-  resultEl.scrollIntoView({behavior:"smooth",block:"start"});
+  scrollToResult();
 }
 
 updateSub();
